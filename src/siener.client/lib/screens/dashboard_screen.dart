@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:siener.client/logger.dart';
 import 'package:siener.client/models/camera.dart';
 import 'package:siener.client/screens/camera_screen.dart';
+import 'package:siener.client/screens/settings_screen.dart';
 import 'package:siener.client/services/camera_service.dart';
 import 'package:siener.client/widgets/camera_card_widget.dart';
 
@@ -46,7 +47,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Dashboard')),        
+      appBar: AppBar(
+        title: const Text('Dashboard'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const SettingsScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ), 
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : (_cameras == null || _cameras!.isEmpty)

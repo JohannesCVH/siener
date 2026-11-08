@@ -1,25 +1,21 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:siener.client/http_client.dart';
 import 'package:siener.client/logger.dart';
 import 'package:siener.client/models/camera.dart';
-import 'package:siener.client/http_client.dart';
+import 'package:siener.client/services/url_service.dart';
 
 class CameraService {
-  final String _baseUrl;
-  final int _basePort;
-
-  CameraService(): 
-    _baseUrl = dotenv.get('API_BASE_URL'), 
-    _basePort = int.parse(dotenv.get('API_BASE_PORT'));
+  final UrlService _urlService = UrlService();
 
   Future<List<Camera>?> fetchCameras() async {
     final client = await getHttpClientWithCert();
 
     try {
-      final response = await client.get(Uri.parse('$_baseUrl:$_basePort/api/Camera/Streams'));
-      
+      final baseUrl = await _urlService.getApiBaseUrl();
+      final response = await client.get(Uri.parse('$baseUrl/api/Camera/Streams'));
+
       if (response.statusCode == 200) {
         final List<dynamic> body = jsonDecode(response.body);
         return body.map((dynamic item) => Camera.fromJson(item)).toList();
@@ -31,8 +27,9 @@ class CameraService {
     return null;
   }
 
-  String getThumbnailUrl(String cameraName) {
-    String url = '$_baseUrl:$_basePort/api/Camera/GetThumbnail/$cameraName';
+  Future<String> getThumbnailUrl(String cameraName) async {
+    final baseUrl = await _urlService.getApiBaseUrl();
+    final url = '$baseUrl/api/Camera/GetThumbnail/$cameraName';
     logMessage(CameraService, 'getThumbnailUrl', 'Generated thumbnail URL: $url');
     return url;
   }
@@ -40,7 +37,8 @@ class CameraService {
   Future<Uint8List?> getThumbnailBytes(String cameraName) async {
     final client = await getHttpClientWithCert();
     try {
-      final response = await client.get(Uri.parse(getThumbnailUrl(cameraName.split('_').first)));
+      final thumbnailUrl = await getThumbnailUrl(cameraName.split('_').first);
+      final response = await client.get(Uri.parse(thumbnailUrl));
       if (response.statusCode == 200) {
         return response.bodyBytes;
       }

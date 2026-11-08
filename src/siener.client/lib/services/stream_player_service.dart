@@ -1,12 +1,12 @@
 import 'dart:async';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:siener.client/http_client.dart';
 import 'package:siener.client/models/camera.dart';
+import 'package:siener.client/services/url_service.dart';
 
 class StreamPlayerService {
   final Camera camera;
-  final finalApiBaseUrl = dotenv.get('API_BASE_URL');
+  final UrlService _urlService = UrlService();
 
   final RTCVideoRenderer renderer = RTCVideoRenderer();
   RTCPeerConnection? _peerConnection;
@@ -40,8 +40,9 @@ class StreamPlayerService {
     await _peerConnection!.setLocalDescription(offer);
 
     try {
+      final whepBaseUrl = await _urlService.getWhepBaseUrl();
       final response = await httpClient.post(
-        Uri.parse('$finalApiBaseUrl:${dotenv.get('WEB_RTC_PORT')}/${camera.name}/whep'),
+        Uri.parse('$whepBaseUrl/${camera.name}/whep'),
         headers: {'Content-Type': 'application/sdp'},
         body: offer.sdp,
       );

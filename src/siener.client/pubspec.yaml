@@ -37,9 +37,10 @@ dependencies:
   flutter_webrtc: ^1.5.2
   http: ^1.6.0
   flutter_dotenv: ^6.0.1
-  firebase_core: ^4.12.1
+  firebase_core: ^4.15.2
   firebase_messaging: ^16.4.3
   sensors_plus: ^6.1.0
+  shared_preferences: ^2.3.3
 
 dev_dependencies:
   flutter_test:
@@ -96,7 +97,7 @@ flutter:
   # see https://flutter.dev/to/font-from-package
 
   assets:
-    - assets/certs/rootCA.pem
+    - assets/certs/
     - .env
     - assets/logo/siener_logo.png
 

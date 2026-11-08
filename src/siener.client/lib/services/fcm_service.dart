@@ -1,17 +1,12 @@
 import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:siener.client/http_client.dart';
 import 'package:siener.client/logger.dart';
+import 'package:siener.client/services/url_service.dart';
 
 class FcmService {
-  final String _baseUrl;
-  final int _basePort;
-
-  FcmService(): 
-    _baseUrl = dotenv.get('API_BASE_URL'),
-    _basePort = int.parse(dotenv.get('API_BASE_PORT'));
+  final UrlService _urlService = UrlService();
 
   Future<void> registerToken() async {
     try {
@@ -24,8 +19,9 @@ class FcmService {
       logMessage(FcmService, 'registerToken', 'Retrieved FCM Token: $token');
 
       final client = await getHttpClientWithCert();
+      final baseUrl = await _urlService.getApiBaseUrl();
       final response = await client.post(
-        Uri.parse('$_baseUrl:$_basePort/api/Notification/RegisterToken'),
+        Uri.parse('$baseUrl/api/Notification/RegisterToken'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'token': token}),
       );
