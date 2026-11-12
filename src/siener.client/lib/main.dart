@@ -7,6 +7,7 @@ import 'package:siener.client/firebase_options.dart';
 
 import 'package:siener.client/screens/dashboard_screen.dart';
 import 'package:siener.client/services/fcm_service.dart';
+import 'package:siener.client/services/audio_session_service.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -32,6 +33,8 @@ void main() async {
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
+
+  await configureMediaAudioSession();
   
   runApp(const MyApp());
 }
